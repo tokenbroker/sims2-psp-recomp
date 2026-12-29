@@ -73,6 +73,12 @@ if(PSPRECOMP_LTO)
     endif()
 endif()
 
+if(MINGW)
+    add_compile_definitions(_WIN32_WINNT=0x0A00 WINVER=0x0A00 NTDDI_VERSION=0x0A000004)
+    # Keep llvm-mingw tools and runtimes self-contained (Windows UCRT only).
+    add_link_options(-static-libgcc -static-libstdc++ -Wl,-Bstatic -lwinpthread -Wl,-Bdynamic)
+endif()
+
 add_library(psprecomp_core STATIC
     src/decoder.cpp
     src/deflate.cpp

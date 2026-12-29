@@ -166,6 +166,38 @@ int main() {
         if (!found_eu || found_eu->path != local_eu || !found_eu->europe)
             throw std::runtime_error("Single uppercase .ISO Europe file was not detected");
 
+        // 11. Clean portable-host setup detection (read_json_string_field + clean_host_needs_setup).
+        const auto clean_dir = temp.root / "clean-install";
+        const auto clean_backend = clean_dir / "sims2_probe.exe";
+        std::filesystem::create_directories(clean_dir);
+        if (clean_host_needs_setup(clean_dir, clean_dir, clean_backend))
+            throw std::runtime_error("Non-portable install should not trigger clean host setup");
+        std::filesystem::create_directories(clean_dir / "host");
+        {
+            std::ofstream manifest(clean_dir / "host/host-manifest.json", std::ios::binary);
+            manifest << "{\n  \"host_fingerprint\": \"abc123\"\n}\n";
+        }
+        if (!clean_host_needs_setup(clean_dir, clean_dir, clean_backend))
+            throw std::runtime_error("Clean install without runtime-build.json should require setup");
+        {
+            std::ofstream stamp(clean_dir / "runtime-build.json", std::ios::binary);
+            stamp << "{\"host_fingerprint\": \"stale999\"}\n";
+        }
+        if (!clean_host_needs_setup(clean_dir, clean_dir, clean_backend))
+            throw std::runtime_error("Stale host_fingerprint should require setup");
+        {
+            std::ofstream stamp(clean_dir / "runtime-build.json", std::ios::binary);
+            stamp << "{\"host_fingerprint\": \"abc123\"}\n";
+        }
+        if (!clean_host_needs_setup(clean_dir, clean_dir, clean_backend))
+            throw std::runtime_error("Missing sims2_probe.exe should require setup");
+        for (const auto *name : {"sims2_probe.exe", "SDL3.dll", "avcodec-61.dll", "avutil-59.dll"}) {
+            std::ofstream f(clean_dir / name, std::ios::binary);
+            f << "stub";
+        }
+        if (clean_host_needs_setup(clean_dir, clean_dir, clean_backend))
+            throw std::runtime_error("Up-to-date clean install should not require setup");
+
         set_env("SIMS2_SETTINGS_PATH", nullptr);
         return 0;
     } catch (const std::exception &error) {

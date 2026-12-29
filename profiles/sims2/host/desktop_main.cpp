@@ -229,6 +229,59 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
     try { backend = resolve_backend(europe, selected); }
     catch (const std::exception &error) { return fail(widen_utf8(error.what())); }
 
+    auto region_runtime_folder = runtime_base;
+#if !defined(SIMS2_EUROPE) && !defined(SIMS2_RUNTIME_SUBDIR)
+    if (europe) region_runtime_folder /= "europe";
+#endif
+
+    // Clean portable-host releases ship zero precompiled game code. On first
+    // standalone launch, region switch, or update from an older build, build
+    // the local runtime from the user's ISO automatically before starting.
+    if (sims2::display::clean_host_needs_setup(folder, region_runtime_folder, backend)) {
+        const auto setup_exe = folder / L"sims2_setup.exe";
+        std::error_code setup_error;
+        if (!std::filesystem::is_regular_file(setup_exe, setup_error) || setup_error) {
+            return fail(L"First-time local setup requires sims2_setup.exe beside sims2.exe.\n\nRe-extract the full release archive.");
+        }
+        std::wstring setup_cmd = quote(setup_exe.wstring()) + L" " + quote(iso_path.wstring())
+            + L" --install-dir " + quote(folder.wstring());
+        STARTUPINFOW setup_startup{}; setup_startup.cb = sizeof(setup_startup);
+        PROCESS_INFORMATION setup_proc{};
+        HANDLE setup_job = CreateJobObjectW(nullptr, nullptr);
+        JOBOBJECT_EXTENDED_LIMIT_INFORMATION setup_limits{};
+        setup_limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+        if (!setup_job || !SetInformationJobObject(setup_job, JobObjectExtendedLimitInformation, &setup_limits, sizeof(setup_limits))) {
+            if (setup_job) CloseHandle(setup_job);
+            return fail(L"Cannot create the setup process group.");
+        }
+        const auto setup_started = CreateProcessW(setup_exe.c_str(), setup_cmd.data(), nullptr, nullptr, FALSE,
+            CREATE_NEW_CONSOLE | CREATE_SUSPENDED, nullptr, folder.c_str(), &setup_startup, &setup_proc);
+        if (!setup_started) {
+            CloseHandle(setup_job);
+            return fail(L"Cannot start sims2_setup.exe to build the local game runtime.");
+        }
+        if (!AssignProcessToJobObject(setup_job, setup_proc.hProcess)) {
+            TerminateProcess(setup_proc.hProcess, 1);
+            CloseHandle(setup_proc.hThread); CloseHandle(setup_proc.hProcess); CloseHandle(setup_job);
+            return fail(L"Cannot attach sims2_setup.exe to its process group.");
+        }
+        ResumeThread(setup_proc.hThread);
+        CloseHandle(setup_proc.hThread);
+        WaitForSingleObject(setup_proc.hProcess, INFINITE);
+        DWORD setup_code = 1;
+        GetExitCodeProcess(setup_proc.hProcess, &setup_code);
+        CloseHandle(setup_proc.hProcess);
+        CloseHandle(setup_job);
+        if (setup_code != 0) {
+            wchar_t local_buf[32768]{};
+            std::wstring log_hint = L"%LOCALAPPDATA%\\Sims2PSPRecomp\\logs\\setup.log";
+            if (GetEnvironmentVariableW(L"LOCALAPPDATA", local_buf, 32768)) {
+                log_hint = (std::filesystem::path(local_buf) / L"Sims2PSPRecomp" / L"logs" / L"setup.log").wstring();
+            }
+            return fail(L"First-time local setup did not complete.\n\nDetails are saved in:\n" + log_hint);
+        }
+    }
+
     std::error_code backend_error;
     const auto prepared = std::filesystem::is_regular_file(backend, backend_error);
     if (!prepared) {

@@ -163,3 +163,13 @@ and sources are supplied by the distribution packages; the repository does not
 vendor those libraries. SDL's fallback source archive is pinned by SHA-256 in
 CMake. The abilliontokens SDL/Vulkan ports informed platform behavior; their Xbox
 GPU/runtime source is not incorporated into this PSP renderer.
+
+## Portable Windows compiler (llvm-mingw)
+
+Clean Windows releases (`package_clean_windows.py`) do not ship any precompiled
+game code. On first run, `sims2_setup.exe` downloads the pinned official
+`llvm-mingw` UCRT x86_64 toolchain (`20261006`, Apache-2.0 with LLVM Exception;
+mingw-w64 under ZPL 2.1 / MIT / public domain) from
+https://github.com/mstorsjo/llvm-mingw/releases and verifies its SHA-256 before
+unpacking into `%LOCALAPPDATA%/Sims2PSPRecomp/toolchain`. Its `LICENSE.TXT` is
+included under `notices/llvm-mingw/LICENSE.TXT`.

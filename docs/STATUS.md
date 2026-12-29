@@ -564,3 +564,19 @@ and routes region and renderer selection automatically. Drag-and-drop,
 single-argument CLI launch, `SIMS2_ISO`, Shift+open, and `--select-iso` are
 supported alongside existing RecompLauncher invocations. Full keyboard and
 controller rebinding remains built in under **F1 > Controls**.
+
+## v0.5.0 Clean portable Windows release (zero precompiled game code)
+
+Windows releases now ship **zero precompiled game code (`sims2_probe.exe`)**
+and zero game assets. The release ZIP (`package_clean_windows.py`) bundles only
+the clean MIT-licensed recompiler (`psp_recomp.exe`), standalone/RecompLauncher
+frontend (`sims2.exe`), frozen local setup (`sims2_setup.exe`), clean prebuilt
+`llvm-mingw` host static libraries (USA & Europe, D3D11 & Vulkan), and runtime
+DLLs. On first run (via RecompLauncher `prepare` or automatic standalone setup
+from `sims2.exe`), setup downloads the pinned official `llvm-mingw` toolchain
+once into `%LOCALAPPDATA%/Sims2PSPRecomp/toolchain`, generates and compiles the
+game code locally from the player's own ISO (~1–2 minutes, no Visual Studio,
+CMake, or Python required), and links both D3D11 and Vulkan runtimes in ~0.4 s.
+Subsequent host-only updates reuse cached AOT objects and relink in under a
+second. Validated end-to-end with a stripped `PATH=C:\Windows\System32;C:\Windows`
+and 900-frame startup/rendering checks on both D3D11 and Vulkan.

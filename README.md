@@ -19,11 +19,12 @@ Fresh settings default to **1920 x 1080 output with 4x native rendering**.
 
 Linux / Wayland / X11 build instructions and Steam Deck notes: [docs/LINUX.md](docs/LINUX.md).
 
-This repository contains the recompiler, host runtime, configuration and build
-tools. **The source tree contains no disc image, extracted game files, generated game
-sources, saves or playable executable.** Windows prebuilt release archives include
-compiled native game code, with no original disc files or assets. Supply your own
-legally acquired supported USA or European ISO.
+This repository and its release archives contain only the recompiler, host
+runtime, configuration and build tools. **Neither the source tree nor the
+release archives contain any disc image, original PSP executable, game assets,
+generated game sources, saves or precompiled game code.** Supply your own
+legally acquired supported USA or European ISO; the setup program builds the
+game code locally on your PC.
 
 Input rebinding and mouse controls: [INPUT.md](docs/INPUT.md).
 Benchmark methodology: [BENCHMARKS.md](docs/BENCHMARKS.md).
@@ -55,35 +56,40 @@ for the user-reported presentation issue.
 | Windows renderers | Direct3D 11; optional Vulkan in dual-backend builds |
 | Linux | Native Vulkan with Wayland/X11; physical Steam Deck validation pending |
 
-**Windows v0.4.12 includes prebuilt USA and European runtimes for both D3D11 and
-Vulkan.** Double-click `sims2.exe` directly to play standalone (no launcher
-required) or import the folder into RecompLauncher. The executable detects your
-supported ISO's region automatically; no compiler, CMake or Python installation
-is needed.
+**Windows v0.5.0 contains zero precompiled game code or copyrighted assets.**
+Double-click `sims2.exe` directly to play standalone (no launcher required) or
+import the folder into RecompLauncher. On first run, setup automatically
+downloads a pinned portable `llvm-mingw` compiler (~191 MB, SHA-256 verified),
+generates and compiles the game code locally from your own USA (`ULUS-10031`)
+or European (`ULES-00211`) ISO, and links both Direct3D 11 and Vulkan runtimes
+in ~1–2 minutes — no Visual Studio, CMake, or Python installation required.
+Future host-only updates reuse your local object cache and relink in under a
+second.
 
 ## Download
 
-[Latest release: v0.4.12](https://github.com/tokenbroker/sims2-psp-recomp/releases/latest)
+[Latest release: v0.5.0](https://github.com/tokenbroker/sims2-psp-recomp/releases/latest)
 
 | Platform | Download | First setup |
 | --- | --- | --- |
-| Windows 10/11 x64 | [Prebuilt Windows ZIP](https://github.com/tokenbroker/sims2-psp-recomp/releases/download/v0.4.12/Sims2PSP-win64-setup-0.4.12.zip) | Extract and run `sims2.exe` with your supported ISO; no compiler or launcher required |
-| Linux x64, Vulkan / Wayland / X11 | [Linux source installer](https://github.com/tokenbroker/sims2-psp-recomp/releases/download/v0.4.12/Sims2PSP-linux-x64-setup-0.4.12.tar.gz) | Compile locally using the documented dependencies |
+| Windows 10/11 x64 | [Clean Windows ZIP](https://github.com/tokenbroker/sims2-psp-recomp/releases/download/v0.5.0/Sims2PSP-win64-setup-0.5.0.zip) | Extract and run `sims2.exe` (or import in RecompLauncher); builds locally from your ISO without Visual Studio or CMake |
+| Linux x64, Vulkan / Wayland / X11 | [Linux source installer](https://github.com/tokenbroker/sims2-psp-recomp/releases/download/v0.5.0/Sims2PSP-linux-x64-setup-0.5.0.tar.gz) | Compile locally using the documented dependencies |
 
 **Windows (standalone — no RecompLauncher required):** extract the whole ZIP and
 double-click **`sims2.exe`**. On first launch, choose your supported USA
 (`ULUS-10031`) or European (`ULES-00211`) ISO (or place a single supported ISO
 right next to `sims2.exe`, drag-and-drop it onto `sims2.exe`, or pass its path
-on the command line). The runtime detects the region automatically and remembers
-your ISO for future launches. Hold **Shift** while opening `sims2.exe` (or run
+on the command line). Setup builds the local D3D11 and Vulkan runtimes once and
+then launches the game automatically. Every launch after that starts immediately
+with your remembered ISO. Hold **Shift** while opening `sims2.exe` (or run
 `sims2.exe --select-iso`) to pick a different ISO. Keep the ISO available during
-play. The Visual C++ runtime and graphics driver must be installed. Settings,
-key bindings (**F1 > Controls**) and saves stay in the per-user folder when the
-runtime is updated.
+play. Settings, key bindings (**F1 > Controls**) and saves stay in the per-user
+folder when updated.
 
-**Windows (optional RecompLauncher):** you can also import the extracted folder
-into RecompLauncher and select your supported USA or European ISO. Both methods
-share the same settings and saves.
+**Windows (optional RecompLauncher):** import the extracted folder (or install
+directly through RecompLauncher) and select your supported USA or European ISO.
+RecompLauncher runs the same zero-Visual-Studio local build automatically and
+shares the same settings, saves, and compiler cache as standalone mode.
 
 **Linux:** this release still uses the source installer. It does not yet offer
 the Windows no-compile setup experience. See [LINUX.md](docs/LINUX.md).

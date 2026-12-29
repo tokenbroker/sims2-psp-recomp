@@ -149,4 +149,45 @@ inline std::optional<ResolvedStandaloneIso> resolve_standalone_iso(
     return find_single_local_iso(folder);
 }
 
+inline std::optional<std::string> read_json_string_field(const std::filesystem::path &path,
+                                                         std::string_view key) {
+    std::ifstream input(path, std::ios::binary);
+    if (!input) return std::nullopt;
+    const std::string text((std::istreambuf_iterator<char>(input)), {});
+    const std::string needle = "\"" + std::string(key) + "\"";
+    std::size_t pos = text.find(needle);
+    if (pos == std::string::npos) return std::nullopt;
+    pos += needle.size();
+    while (pos < text.size() && (text[pos] == ' ' || text[pos] == '\t' || text[pos] == '\r' || text[pos] == '\n')) ++pos;
+    if (pos >= text.size() || text[pos] != ':') return std::nullopt;
+    ++pos;
+    while (pos < text.size() && (text[pos] == ' ' || text[pos] == '\t' || text[pos] == '\r' || text[pos] == '\n')) ++pos;
+    if (pos >= text.size() || text[pos] != '"') return std::nullopt;
+    ++pos;
+    std::string value;
+    while (pos < text.size() && text[pos] != '"') {
+        if (text[pos] == '\\' && pos + 1 < text.size()) ++pos;
+        value.push_back(text[pos++]);
+    }
+    if (pos >= text.size()) return std::nullopt;
+    return value;
+}
+
+inline bool clean_host_needs_setup(const std::filesystem::path &install_folder,
+                                   const std::filesystem::path &runtime_folder,
+                                   const std::filesystem::path &backend) {
+    const auto manifest = install_folder / "host" / "host-manifest.json";
+    std::error_code error;
+    if (!std::filesystem::is_regular_file(manifest, error) || error) return false;
+    const auto expected = read_json_string_field(manifest, "host_fingerprint");
+    if (!expected || expected->empty()) return false;
+    const auto actual = read_json_string_field(runtime_folder / "runtime-build.json", "host_fingerprint");
+    if (!actual || *actual != *expected) return true;
+    if (!std::filesystem::is_regular_file(backend, error) || error) return true;
+    for (const auto *dll : {"SDL3.dll", "avcodec-61.dll", "avutil-59.dll"}) {
+        if (!std::filesystem::is_regular_file(backend.parent_path() / dll, error) || error) return true;
+    }
+    return false;
+}
+
 } // namespace sims2::display
