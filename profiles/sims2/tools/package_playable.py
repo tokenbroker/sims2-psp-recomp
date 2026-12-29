@@ -19,7 +19,7 @@ RUNTIME = ("sims2_probe.exe", "SDL3.dll", "avcodec-61.dll", "avutil-59.dll")
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", default="0.4.11")
+    parser.add_argument("--version", default="0.4.12")
     parser.add_argument("--d3d11", type=Path, required=True)
     parser.add_argument("--vulkan", type=Path, required=True)
     parser.add_argument("--europe-d3d11", type=Path)
@@ -96,13 +96,16 @@ def main():
     put("notices/PyInstaller-COPYING.txt", Path(distribution.locate_file(license_path)).read_bytes())
     put("README.txt", (
         f"THE SIMS 2 PSP - v{args.version} PREBUILT WINDOWS PREVIEW\n"
-        f"Extract this whole ZIP and import its folder into RecompLauncher. Select your {'USA ULUS-10031 or Europe ULES-00211' if args.europe_d3d11 else 'USA ULUS-10031'} ISO.\n"
-        "Setup verifies the disc and prepares local game files. No compiler, CMake, Visual Studio or separate Python installation is required.\n"
+        f"Standalone (no launcher required): extract this whole ZIP and double-click sims2.exe, then select your {'USA ULUS-10031 or Europe ULES-00211' if args.europe_d3d11 else 'USA ULUS-10031'} ISO.\n"
+        "You can also place a single supported ISO next to sims2.exe, drag-and-drop it onto sims2.exe, or pass its path on the command line.\n"
+        "Your chosen ISO path is remembered for future launches. Hold Shift while opening sims2.exe (or run sims2.exe --select-iso) to choose a different ISO.\n"
+        "RecompLauncher (optional): you can still import this folder into RecompLauncher and select the same supported ISO.\n"
+        "No compiler, CMake, Visual Studio or separate Python installation is required.\n"
         "This download includes compiled native game code. It includes no original PSP executable, disc image, game assets or saves.\n"
         f"{'EU: game language is in F1 > Display; Save and restart. Native and experimental 120/240 Hz timing.' if args.europe_d3d11 else 'USA runtime; English language.'}\n"
         "Keep your ISO available: game data is read from it during play.\n"
-        "F1 or L3+R3 opens settings; F2 opens performance statistics. D3D11 is the default; Vulkan requires Save and restart.\n"
-        "Settings/saves stay under %LOCALAPPDATA%/Sims2PSPRecomp. Updating the runtime does not replace them.\n"
+        "F1 or L3+R3 opens settings (including F1 > Controls for keyboard/controller rebinding); F2 opens performance statistics. D3D11 is the default; Vulkan requires Save and restart.\n"
+        "Settings and saves stay under %LOCALAPPDATA%/Sims2PSPRecomp. Updating the runtime does not replace them.\n"
         "Native engine timing is the default. Vulkan/high engine rates remain experimental.\n"
         "Source and build instructions: https://github.com/tokenbroker/sims2-psp-recomp\n"
         "Not affiliated with EA, Maxis or Sony. Project licensing does not grant rights to third-party game content.\n"

@@ -64,12 +64,26 @@ def stage_install(iso,workspace,build,install,identity):
     manifest["exit_codes"]["1"]="The game could not start or reached an unsupported feature. Run run.sh in a terminal to inspect its output."
     (install/"recomplauncher.json").write_text(json.dumps(manifest,indent=2)+"\n")
     # Relative to the install folder, including paths containing spaces.
-    (install/"run.sh").write_text('#!/bin/sh\nset -eu\nbase=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)\nif [ "$#" -ne 1 ]; then echo "Usage: $0 /path/to/USA.iso" >&2; exit 2; fi\nexec "$base/sims2" "$base/game/PSP_GAME/SYSDIR/BOOT.BIN" "$1"\n')
+    (install/"run.sh").write_text(
+        '#!/bin/sh\nset -eu\nbase=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)\n'
+        'if [ "$#" -eq 0 ]; then\n'
+        '  if "$base/sims2" --has-iso; then exec "$base/sims2"; fi\n'
+        '  set -- --select-iso\n'
+        'fi\n'
+        'if [ "$#" -eq 1 ] && [ "$1" = "--select-iso" ]; then\n'
+        '  if command -v zenity >/dev/null 2>&1; then iso=$(zenity --file-selection --file-filter="*.iso" --title="Select your The Sims 2 PSP ISO") || exit 0\n'
+        '  elif command -v kdialog >/dev/null 2>&1; then iso=$(kdialog --getopenfilename "$HOME" "*.iso" --title "Select your The Sims 2 PSP ISO") || exit 0\n'
+        '  else printf "Path to your The Sims 2 PSP ISO: "; IFS= read -r iso; fi\n'
+        '  exec "$base/sims2" "$iso"\n'
+        'fi\n'
+        'if [ "$#" -eq 1 ]; then exec "$base/sims2" "$1"; fi\n'
+        'echo "Usage: $0 [path/to/TheSims2.iso | --select-iso]" >&2; exit 2\n'
+    )
     (install/"run.sh").chmod(0o755)
     for name in ("LICENSE","README.md"):shutil.copy2(ROOT/name,install/name)
     shutil.copy2(PROFILE/"THIRD_PARTY.md",install/"THIRD_PARTY.md")
     shutil.copytree(PROFILE/"third_party",install/"licenses",dirs_exist_ok=True,ignore=lambda directory,names:[n for n in names if n not in {"imgui","tiny_aes","SDL3","ffmpeg","bigmission","yakumo","LICENSE","LICENSE.txt","UNLICENSE","COPYING.LGPLv2.1"}])
     (install/"local-build.json").write_text(json.dumps({"platform":"linux","graphics":"vulkan","disc_id":identity["disc_id"]},indent=2)+"\n")
-    print(f"Native Linux runtime ready: {install}\nRun ./run.sh /path/to/USA.iso; keep this game-derived folder private.")
+    print(f"Native Linux runtime ready: {install}\nRun ./run.sh /path/to/TheSims2.iso (or ./run.sh after first launch); keep this game-derived folder private.")
 
 if __name__=="__main__":main()

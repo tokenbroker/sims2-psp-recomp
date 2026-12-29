@@ -12,7 +12,8 @@ built by statically recompiling the game's Allegrex executable with
 
 **Windows playable preview; native Linux/Vulkan port in validation:** the game boots into live gameplay, saves and loads, and
 includes modern display settings, audio playback, keyboard controls and SDL
-controller support. It integrates with [RecompLauncher / RecompStore](https://recomplauncher.com/).
+controller support. Runs standalone directly via `sims2.exe` (no launcher required),
+and also integrates optionally with [RecompLauncher / RecompStore](https://recomplauncher.com/).
 
 Fresh settings default to **1920 x 1080 output with 4x native rendering**.
 
@@ -54,26 +55,35 @@ for the user-reported presentation issue.
 | Windows renderers | Direct3D 11; optional Vulkan in dual-backend builds |
 | Linux | Native Vulkan with Wayland/X11; physical Steam Deck validation pending |
 
-**Windows v0.4.11 includes prebuilt USA and European runtimes for both D3D11 and
-Vulkan.** Select the supported ISO; the launcher chooses its region automatically. RecompLauncher verifies your ISO and prepares the
-required local files; it no longer generates or compiles hundreds of units on
-your machine. Disc verification and download time still apply.
+**Windows v0.4.12 includes prebuilt USA and European runtimes for both D3D11 and
+Vulkan.** Double-click `sims2.exe` directly to play standalone (no launcher
+required) or import the folder into RecompLauncher. The executable detects your
+supported ISO's region automatically; no compiler, CMake or Python installation
+is needed.
 
 ## Download
 
-[Latest release: v0.4.11](https://github.com/tokenbroker/sims2-psp-recomp/releases/latest)
+[Latest release: v0.4.12](https://github.com/tokenbroker/sims2-psp-recomp/releases/latest)
 
 | Platform | Download | First setup |
 | --- | --- | --- |
-| Windows 10/11 x64 | [Prebuilt Windows ZIP](https://github.com/tokenbroker/sims2-psp-recomp/releases/download/v0.4.11/Sims2PSP-win64-setup-0.4.11.zip) | Verify your supported ISO; no compiler, CMake or Python installation |
-| Linux x64, Vulkan / Wayland / X11 | [Linux source installer](https://github.com/tokenbroker/sims2-psp-recomp/releases/download/v0.4.11/Sims2PSP-linux-x64-setup-0.4.11.tar.gz) | Compile locally using the documented dependencies |
+| Windows 10/11 x64 | [Prebuilt Windows ZIP](https://github.com/tokenbroker/sims2-psp-recomp/releases/download/v0.4.12/Sims2PSP-win64-setup-0.4.12.zip) | Extract and run `sims2.exe` with your supported ISO; no compiler or launcher required |
+| Linux x64, Vulkan / Wayland / X11 | [Linux source installer](https://github.com/tokenbroker/sims2-psp-recomp/releases/download/v0.4.12/Sims2PSP-linux-x64-setup-0.4.12.tar.gz) | Compile locally using the documented dependencies |
 
-**Windows:** extract the whole ZIP, import its folder into RecompLauncher and
-select your supported USA or European ISO. Keep the ISO available during play. The Visual
-C++ runtime and graphics driver must be installed; RecompLauncher checks runtime
-prerequisites. First setup reads the ISO and extracts only the required local
-files. Later Play starts the installed runtime directly. Settings and saves stay
-in the per-user folder when the runtime is replaced.
+**Windows (standalone — no RecompLauncher required):** extract the whole ZIP and
+double-click **`sims2.exe`**. On first launch, choose your supported USA
+(`ULUS-10031`) or European (`ULES-00211`) ISO (or place a single supported ISO
+right next to `sims2.exe`, drag-and-drop it onto `sims2.exe`, or pass its path
+on the command line). The runtime detects the region automatically and remembers
+your ISO for future launches. Hold **Shift** while opening `sims2.exe` (or run
+`sims2.exe --select-iso`) to pick a different ISO. Keep the ISO available during
+play. The Visual C++ runtime and graphics driver must be installed. Settings,
+key bindings (**F1 > Controls**) and saves stay in the per-user folder when the
+runtime is updated.
+
+**Windows (optional RecompLauncher):** you can also import the extracted folder
+into RecompLauncher and select your supported USA or European ISO. Both methods
+share the same settings and saves.
 
 **Linux:** this release still uses the source installer. It does not yet offer
 the Windows no-compile setup experience. See [LINUX.md](docs/LINUX.md).
@@ -112,10 +122,11 @@ FFmpeg development dependencies, generates the game code locally, compiles it,
 and checks startup using an isolated memory stick. The first compile can take
 a while; rerun the same command to reuse completed work.
 
-The prepared game is placed in **`out/sims2-from-iso/install`**. In RecompLauncher,
-use **Library > Bring Your Recomps > Pick a Folder > Not in the list: add it anyway**,
-choose that folder, and select the same supported ISO. Play starts the game without a
-console or diagnostic frame limit.
+The prepared game is placed in **`out/sims2-from-iso/install`**. Double-click
+**`sims2.exe`** directly to play standalone (or optionally import that folder in
+RecompLauncher using **Library > Bring Your Recomps > Pick a Folder > Not in the
+list: add it anyway** and select the same supported ISO). Both start the game
+without a console or diagnostic frame limit.
 
 See [Build instructions](docs/BUILD.md) for prerequisites, direct launch, tests
 and packaging. Generated outputs remain private and must not be committed or

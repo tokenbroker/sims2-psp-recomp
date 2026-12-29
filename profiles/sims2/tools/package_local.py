@@ -65,9 +65,9 @@ shutil.copytree(profile / "third_party", output / "third_party", dirs_exist_ok=T
 (output / "README.txt").write_text(
     "LOCAL DEVELOPMENT BUILD. PARTIAL GAMEPLAY VALIDATION. DO NOT PUBLISH.\n"
     "Contains AOT game code generated from your own disc.\n"
-    "Import through Library > Bring Your Recomps > Pick a Folder > Not in the list: add it anyway.\n"
-    "Select your USA ULUS-10031 ISO. Setup validates the disc and BOOT.BIN.\n"
-    "Play runs sims2.exe with no console window or diagnostic run limit.\n"
+    "Standalone launch: double-click sims2.exe (or drag-and-drop / pass your ISO path). Hold Shift while opening sims2.exe or pass --select-iso to switch ISOs.\n"
+    "RecompLauncher (optional): import through Library > Bring Your Recomps > Pick a Folder > Not in the list: add it anyway.\n"
+    "Select your USA ULUS-10031 or Europe ULES-00211 ISO. Play runs sims2.exe with no console window or diagnostic run limit.\n"
     "Runtime logs: %LOCALAPPDATA%/Sims2PSPRecomp/logs/latest.log\n"
     "Opening movies, Create-A-Sim, the service-station story, Paradise Place arrival, initial estate ghost encounters and house Buy/Design operations have been tested. SDL3 audio and gamepad input are enabled.\n"
     "Encrypted save/load has been tested in the service station and Paradise Place. Later gameplay and a full playthrough remain unverified. Launcher backs up the declared savedata folder.\n"

@@ -553,3 +553,14 @@ Release renderer resources and flush deferred destruction before dropping
 the D3D11 device. On the RX 6950 XT, the previous build intermittently faulted
 inside the AMD driver during final device release. Local patched replays
 exited cleanly in six Dente House runs and four Beaker House runs.
+
+## v0.4.12 Standalone launch without RecompLauncher
+
+`sims2.exe` on Windows and `sims2` / `run.sh` on Linux now launch standalone
+without requiring RecompLauncher. On first run, `sims2.exe` auto-detects a
+single supported USA or European ISO placed beside it or opens a native file
+picker, remembers the chosen path in `%LOCALAPPDATA%/Sims2PSPRecomp/standalone-iso.txt`,
+and routes region and renderer selection automatically. Drag-and-drop,
+single-argument CLI launch, `SIMS2_ISO`, Shift+open, and `--select-iso` are
+supported alongside existing RecompLauncher invocations. Full keyboard and
+controller rebinding remains built in under **F1 > Controls**.

@@ -78,18 +78,22 @@ local game compilation or the Windows C++ build-tool requirement.
 
 ## Run
 
-Import `out/sims2-from-iso/install` in RecompLauncher using **Bring Your Recomps**,
-then select the same supported ISO. The included manifest configures Play,
-first-run validation and the save-backup folder.
-
-For a direct launch without RecompLauncher:
+Standalone (no RecompLauncher required): double-click
+`out\sims2-from-iso\install\sims2.exe` and select your supported ISO (or place
+the ISO next to `sims2.exe`, drag-and-drop it onto `sims2.exe`, or pass it on
+the command line):
 
 ```powershell
-$env:SIMS2_WINDOW = "1"
-& .\out\sims2-from-iso\install\sims2.exe `
-  ".\out\sims2-from-iso\install\game\PSP_GAME\SYSDIR\BOOT.BIN" `
-  "D:\Games\The Sims 2 USA.iso"
+& .\out\sims2-from-iso\install\sims2.exe "D:\Games\The Sims 2 USA.iso"
 ```
+
+Hold **Shift** while opening `sims2.exe` (or pass `--select-iso`) to choose a
+different ISO. Press **F1** (or **L3+R3** on a controller) in-game for display,
+audio and full keyboard/controller rebinding (**F1 > Controls**).
+
+RecompLauncher (optional): import `out/sims2-from-iso/install` in RecompLauncher
+using **Bring Your Recomps**, then select the same supported ISO. The included
+manifest configures Play, first-run validation and the save-backup folder.
 
 This starts the visible game and uses the ordinary local settings/save folders.
 A headless diagnostic limit is not a substitute for this interactive launch.

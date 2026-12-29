@@ -76,6 +76,11 @@ Use your own supported USA ULUS-10031 ISO:
 ./out/sims2-linux/install/run.sh '/path/to/The Sims 2 USA.iso'
 ```
 
+After the first run (or if a single supported ISO is placed next to `sims2`),
+`./out/sims2-linux/install/run.sh`, `./launch.sh` or
+`./out/sims2-linux/install/sims2` can be run with no arguments. Pass
+`--select-iso` to `run.sh` (or pass a new ISO path) to switch ISOs.
+
 The first build compiles the recompiler and all locally generated game functions.
 Keep its workspace to reuse completed work. On low-memory devices use `--jobs 1`.
 A workspace on a native Linux filesystem is preferable to a mounted Windows drive.
